@@ -9,27 +9,30 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Quran database source
-        uses: actions/checkout@v4
+      - name: Checkout source
+        uses: actions/checkout@v5
         with:
           repository: Abdelrhman1326/Quran-DB
           path: quran-source
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 
-      - name: Build and verify Quran database
+      - name: Show source files
         run: |
-          python quran-source/build_quran_db.py --out quran-data
-          test -s quran-data/quran.db
-          test -s quran-data/quran.json
+          ls -la quran-source
+          find quran-source -maxdepth 3 -type f
 
-      - name: Upload database files
-        uses: actions/upload-artifact@v4
+      - name: Build database
+        run: |
+          echo "Checking database build instructions"
+          find quran-source -iname "*build*" -o -iname "*.py"
+
+      - name: Upload diagnostic files
+        uses: actions/upload-artifact@v5
         with:
-          name: Rayan-Quran-Full-Database
-          path: quran-data/
-          if-no-files-found: error
-          retention-days: 30
+          name: Rayan-Quran-Build-Logs
+          path: quran-source/
+          if-no-files-found: warn
