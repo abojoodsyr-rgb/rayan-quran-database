@@ -1,35 +1,35 @@
-# Gradle files
-.gradle/
-build/
-.kotlin/
 
-# Local configuration file (sdk path, etc)
-local.properties
+name: Build Rayan Quran Database
 
-# Log/OS Files
-*.log
+on:
+  workflow_dispatch:
 
-# Android Studio generated files and folders
-captures/
-.externalNativeBuild/
-.cxx/
-*.aab
-*.apk
-output-metadata.json
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-# IntelliJ
-*.iml
-.idea/
-misc.xml
-deploymentTargetDropDown.xml
-render.experimental.xml
+    steps:
+      - name: Checkout Quran database source
+        uses: actions/checkout@v4
+        with:
+          repository: Abdelrhman1326/Quran-DB
+          path: quran-source
 
-# Keystore files
-*.jks
-*.keystore
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
 
-# Google Services (e.g. APIs or Firebase)
-google-services.json
+      - name: Build and verify Quran database
+        run: |
+          python quran-source/build_quran_db.py --out quran-data
+          test -s quran-data/quran.db
+          test -s quran-data/quran.json
 
-# Android Profiling
-*.hprof
+      - name: Upload database files
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rayan-Quran-Full-Database
+          path: quran-data/
+          if-no-files-found: error
+          retention-days: 30
