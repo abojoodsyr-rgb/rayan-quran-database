@@ -1,0 +1,35 @@
+
+name: Build Rayan Quran Database
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Quran database source
+        uses: actions/checkout@v4
+        with:
+          repository: Abdelrhman1326/Quran-DB
+          path: quran-source
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build and verify Quran database
+        run: |
+          python quran-source/build_quran_db.py --out quran-data
+          test -s quran-data/quran.db
+          test -s quran-data/quran.json
+
+      - name: Upload database files
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rayan-Quran-Full-Database
+          path: quran-data/
+          if-no-files-found: error
+          retention-days: 30
