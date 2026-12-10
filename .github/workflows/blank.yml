@@ -1,19 +1,44 @@
-- name: APK action
-  # You may pin to the exact commit or the version.
-  # uses: WaterLemons2k/apk-action@6872ea1c0a08c2646b5a9cfd7d5262659050c0ff
-  uses: WaterLemons2k/apk-action@v1.1.2
-  with:
-    # Contents of the keystore file (.jks), base64 encoded
-    keystore: 
-    # Password of the keystore
-    keystore-password: 
-    # Alias of the key
-    key-alias: 
-    # Password of the key
-    key-password: 
-    # The Java version to set up
-    java-version: # optional
-    # The arguments passed to Gradle
-    gradle-args: # optional, default is --no-daemon
-    # Build a release or debug APK
-    release: # optional, default is true
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.16.0'
+          channel: 'stable'
+      
+      - name: Create assets directory
+        run: mkdir -p assets
+      
+      # تحميل قاعدة البيانات من الأرشيف أو بناؤها
+      - name: Download Quran DB (or build it)
+        run: |
+          # إذا كان لديك quran.db مرفوعاً في release:
+          wget -O assets/quran.db https://github.com/YOUR_USERNAME/YOUR_REPO/releases/download/v1.0/quran.db
+          
+          # أو إذا أردت بناءها من السكربت:
+          # python3 build_quran_db.py --out quran-data
+          # cp quran-data/quran.db assets/
+      
+      - name: Install dependencies
+        run: flutter pub get
+      
+      - name: Build APK
+        run: flutter build apk --release
+      
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: quran-app-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
